@@ -86,7 +86,7 @@ jobs:
         shell: pwsh
         run: |
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
-          $found = Invoke-ScriptAnalyzer -Path install.ps1, tests/installer_test.ps1 -Severity Error
+          $found = @('install.ps1', 'tests/installer_test.ps1') | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error }
           $found | Format-Table -AutoSize
           if ($found) { exit 1 }
 
