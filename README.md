@@ -1,5 +1,7 @@
 <div align="center">
 
+![czero-modernized: the Condition Zero art in its 2004 colours and in a CS2 grade, with the CS2 radar and crosshair](site/img/social-preview.jpg)
+
 # czero-modernized
 
 ### Play Counter-Strike: Condition Zero with the feel of CS2.
@@ -18,8 +20,6 @@ The classic maps, bots and career mode stay. Everything runs on your own machine
 **[Features](#features)** ·
 **[Install](#install)** ·
 **[FAQ](#faq)**
-
-![de_dust2 with the CS2 radar, the CS2 crosshair and the CS2 view model position](site/img/hero.jpg)
 
 </div>
 
@@ -43,6 +43,8 @@ Condition Zero has the best offline bots of the classic Counter-Strike games. Bu
 | **When you die** | You watch | Press E to take over the team mate bot that you watch, as in CS:GO |
 
 ## See it in action
+
+![de_dust2 with the CS2 radar, the CS2 crosshair and the CS2 view model position](site/img/hero.jpg)
 
 | | |
 |---|---|
