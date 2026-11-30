@@ -3,6 +3,8 @@
 # It runs install.sh, a second install, and --uninstall, and checks the result.
 # The first install downloads Metamod and AMX Mod X from amxmodx.org.
 # Usage: tests/installer_test.sh   (after scripts/build.py)
+# The check strings are in single quotes on purpose: check() runs them later with eval.
+# shellcheck disable=SC2016
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d)

@@ -40,7 +40,11 @@ if [ "$RADAR" = 1 ]; then
 	step "Radar render test (all maps, all modes)"
 	mkdir -p "$W/radar/czero/addons/cs2_crosshair" "$W/radar/strips"
 	ln -s "$ROOT/client/radar" "$W/radar/czero/addons/cs2_crosshair/radar"
-	mapfile -t maps < <(cd "$ROOT/client/radar" && ls ./*.rad | sed 's|^\./||; s|\.rad$||' | awk '$0 != "icons"')
+	maps=()
+	for f in "$ROOT"/client/radar/*.rad; do
+		n=$(basename "$f" .rad)
+		[ "$n" = icons ] || maps+=("$n")
+	done
 	if gcc -O1 -w "$ROOT/tests/radar_render_test.c" -o "$W/radar_render_test" -ldl -lEGL -lGL; then
 		(cd "$W/radar" && "$W/radar_render_test" "${maps[@]}" 2>&1) | awk '/FAIL|TEST|all maps/' | tee "$W/radar.log"
 		tail -1 "$W/radar.log" | awk '$0 != "TEST PASSED" {exit 1}' || bad "radar_render_test"

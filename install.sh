@@ -267,7 +267,8 @@ if [ -f "$A/configs/plugins.ini" ]; then
 	done < <(sed -n 's/^\([a-z0-9_]*\)\.amxx$/\1/p' "$DIST/linux/plugins-czero-modernized.ini")
 	[ $changed = 1 ] && record unmark "$(rel "$A/configs/plugins.ini")"
 fi
-say "$(ls "$DIST"/plugins/*.amxx | wc -l) plugins copied; the list is in addons/amxmodx/configs/plugins-czero-modernized.ini"
+amxx_files=("$DIST"/plugins/*.amxx)
+say "${#amxx_files[@]} plugins copied; the list is in addons/amxmodx/configs/plugins-czero-modernized.ini"
 
 if [ "$WITH_BOT_EAR" = 1 ]; then
 	step "Bot Ear (Metamod plugin)"
@@ -283,7 +284,7 @@ if [ "$WITH_CLIENT" = 1 ]; then
 	[ -f "$CZ/addons/cs2_crosshair/crosshair.cfg" ] || put "$HERE/client/crosshair.cfg" "$CZ/addons/cs2_crosshair/crosshair.cfg"
 	# Options > Multiplayer > Advanced: crosshair settings. Esc menu: Crosshair Builder.
 	if [ ! -f "$ADDON/user.scr" ] || ! grep -q '"xhair_enabled"' "$ADDON/user.scr"; then
-		[ -f "$ADDON/user.scr" ] && before_edit "$ADDON/user.scr" || put "$CZ/user.scr" "$ADDON/user.scr"
+		if [ -f "$ADDON/user.scr" ]; then before_edit "$ADDON/user.scr"; else put "$CZ/user.scr" "$ADDON/user.scr"; fi
 		awk -v ins="$HERE/game/user.scr.insert" '{ lines[NR] = $0 } END {
 			last = NR; while (last > 0 && lines[last] !~ /^}/) last--
 			for (i = 1; i < last; i++) print lines[i]
@@ -293,7 +294,7 @@ if [ "$WITH_CLIENT" = 1 ]; then
 	fi
 	MENU=$ADDON/resource/GameMenu.res
 	if [ ! -f "$MENU" ] || ! grep -q 'xhair_builder' "$MENU"; then
-		[ -f "$MENU" ] && before_edit "$MENU" || put "$CZ/resource/GameMenu.res" "$MENU"
+		if [ -f "$MENU" ]; then before_edit "$MENU"; else put "$CZ/resource/GameMenu.res" "$MENU"; fi
 		# Insert after the player list item: before item "6", else before the last "}".
 		awk -v ins="$HERE/game/GameMenu.res.insert" '{ lines[NR] = $0 } END {
 			at = 0; for (i = 1; i <= NR; i++) if (lines[i] ~ /^[[:space:]]*"6"[[:space:]]*$/) { at = i; break }
