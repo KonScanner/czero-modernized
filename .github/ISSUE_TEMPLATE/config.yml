@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Install guide and FAQ
+    url: https://github.com/KonScanner/czero-modernized#install
+    about: Read the install steps and the FAQ before you open an issue.

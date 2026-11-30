@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0
+
+The first public release.
+
+- 29 AMX Mod X plugins: CS2 weapons, tracers, silencers, CS:GO grenades and flashes, the CS2 economy, prices, kill awards and reserve ammo, the round damage report, CS:GO movement and fall damage, bot behaviour (team flashes, defuse kits, bot takeover), and fixes (spawn deaths, career restart, weapon drops, stuck hostages).
+- Linux client add-on: the CS2 radar (radar files for all 47 official maps, levels for maps with floors above each other), the CS2 crosshair with the builder and share codes, the CS2 view model position and screen kick, the career menu fix.
+- Bot Ear (Linux Metamod plugin): bots do not hear sounds through walls.
+- Installers for Linux (`install.sh`) and Windows (`install.ps1`, `install.bat`), with a manifest, backups and an uninstall.
+- Tools: the radar generator (also for maps with no nav mesh), the weapon data generators, the gun name text.
+
+Install: download the archive for your system below, extract it, and run the installer. See the [README](https://github.com/KonScanner/czero-modernized#install).

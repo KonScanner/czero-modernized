@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>czero-modernized: CS2 features for Counter-Strike: Condition Zero</title>
+<meta name="description" content="Play Counter-Strike: Condition Zero with CS2 features: a CS2 radar with levels, the CS2 crosshair, CS2 recoil and damage, CS:GO grenades and flashes, the CS2 economy and smarter bots. Free AMX Mod X plugins for Linux and Windows.">
+<meta name="keywords" content="Counter-Strike Condition Zero, CS:CZ, czero, CS2, CS:GO, AMX Mod X, Metamod, GoldSrc, radar, crosshair, recoil, bots, mod, Linux, Windows">
+<link rel="canonical" href="@SITE@">
+<meta property="og:type" content="website">
+<meta property="og:title" content="czero-modernized: CS2 features for Counter-Strike: Condition Zero">
+<meta property="og:description" content="A CS2 radar with levels, the CS2 crosshair, CS2 recoil, CS:GO grenades, the CS2 economy and smarter bots for Condition Zero.">
+<meta property="og:url" content="@SITE@">
+<meta property="og:site_name" content="czero-modernized">
+<meta property="og:image" content="@SITE@img/social-preview.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="czero-modernized: CS2 features for Counter-Strike: Condition Zero">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="@SITE@img/social-preview.jpg">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+@JSONLD@
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Counter-Strike: Condition Zero mod</p>
+    <h1>czero-modernized</h1>
+    <p class="lead">CS2-style features for Condition Zero: a CS2 radar with levels, the CS2 crosshair, CS2 recoil and damage, CS:GO grenades and flashes, the CS2 economy, and smarter bots.</p>
+    <p class="actions">
+      <a class="button primary" href="@REPO@/releases/latest">Download the latest release</a>
+      <a class="button" href="@REPO@">Source on GitHub</a>
+    </p>
+    <p class="counts">@COUNT_LINUX@ features on Linux · @COUNT_WINDOWS@ features on Windows · free and open source (GPL-3.0)</p>
+  </div>
+  <img class="shot" src="img/hero.jpg" width="1600" height="900" fetchpriority="high" alt="de_dust2 with the CS2 radar in the top left corner, the CS2 crosshair and the CS2 view model position">
+</header>
+
+<main class="wrap" id="main">
+  <section id="install">
+    <h2>Install</h2>
+    <div class="columns">
+      <div>
+        <h3>Linux</h3>
+        <ol>
+          <li>Download <code>czero-modernized-&lt;version&gt;-linux.tar.gz</code> from the <a href="@REPO@/releases/latest">latest release</a>.</li>
+          <li>Close the game, extract the archive and run <code>./install.sh</code>.</li>
+          <li>Steam launch options: <code>-dll addons/metamod/dlls/metamod.so -addons -insecure</code></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Windows</h3>
+        <ol>
+          <li>Download <code>czero-modernized-&lt;version&gt;-windows.zip</code> from the <a href="@REPO@/releases/latest">latest release</a>.</li>
+          <li>Close the game, extract the zip and double-click <code>install.bat</code>.</li>
+          <li>Steam launch options: <code>-dll addons\metamod\dlls\metamod.dll -addons -insecure</code></li>
+        </ol>
+      </div>
+    </div>
+    <p class="warning"><strong>Online play:</strong> remove the launch options before you join a VAC-secured server. This mod is for offline games with bots and for LAN games.</p>
+  </section>
+
+  <section id="screenshots">
+    <h2>Screenshots</h2>
+    <div class="gallery">
+      <figure><img src="img/radar-dust2.png" width="780" height="390" loading="lazy" decoding="async" alt="CS2 radar on de_dust2: the rotating view and the full map when TAB is held"><figcaption>de_dust2: the rotating radar, and the full map on TAB.</figcaption></figure>
+      <figure><img src="img/radar-nuke-levels.png" width="780" height="390" loading="lazy" decoding="async" alt="CS2 radar on de_nuke: the upper level and the lower level"><figcaption>de_nuke: each level has its own image.</figcaption></figure>
+      <figure><img src="img/crosshair-builder.jpg" width="650" height="650" loading="lazy" decoding="async" alt="The crosshair builder panel with sliders for the CS2 crosshair settings"><figcaption>The crosshair builder reads and writes CS2 share codes.</figcaption></figure>
+      <figure><img src="img/round-end.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Round end with CS2 kill award messages, the round MVP and the damage report"><figcaption>CS2 kill awards, the round MVP and the damage report.</figcaption></figure>
+      <figure class="wide"><img src="img/radar-gallery.png" width="1368" height="456" loading="lazy" decoding="async" alt="Radar images of twelve maps"><figcaption>Radar images for all 47 official maps, made by the radar tool.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Features</h2>
+    <p>Each feature is a separate plugin with its own setting. Turn off what you do not want in <code>czero-modernized.cfg</code>.</p>
+    <nav class="toc" aria-label="Feature groups">
+      <a href="#cat-hud">HUD</a><a href="#cat-shooting">Shooting</a><a href="#cat-economy">Economy</a><a href="#cat-movement">Movement</a><a href="#cat-bots">Bots</a><a href="#cat-fixes">Fixes</a><a href="#cat-tools">Tools</a>
+    </nav>
+@FEATURES@
+  </section>
+
+  <section id="notes">
+    <h2>Notes</h2>
+    <p>Some parts copy the behaviour of CS:GO with formulas from the public Kisak-Strike project, which is based on leaked CS:GO source code. See the <a href="@REPO@#a-note-on-csgo-game-code">note in the README</a>.</p>
+    <p>Third-party mods that we used (weapon models, campaign packs, maps and plugins) are not in this mod. The <a href="@REPO@/blob/main/CREDITS.md">credits</a> link to their authors.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>czero-modernized is a fan project, not affiliated with or endorsed by Valve Corporation. Counter-Strike and Condition Zero are trademarks of Valve Corporation.</p>
+    <p><a href="@REPO@">GitHub</a> · <a href="@REPO@/blob/main/CREDITS.md">Credits</a> · <a href="@REPO@/blob/main/LICENSE">Licence (GPL-3.0)</a></p>
+  </div>
+</footer>
+</body>
+</html>

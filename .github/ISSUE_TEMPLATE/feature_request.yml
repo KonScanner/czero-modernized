@@ -1,0 +1,23 @@
+name: Feature idea
+description: A CS2 or CS:GO behaviour that CZ does not have yet.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should the game do?
+      description: Tell us how it works in CS2 or CS:GO, and how it works in CZ now.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it better?
+      description: How does it make the game feel more modern, or easier to read?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Sources
+      description: Links to a video, a wiki page or game data that show the behaviour.

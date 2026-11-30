@@ -1,0 +1,633 @@
+# czero-modernized: the list of all features.
+#
+# scripts/build.py reads this file. It makes the plugin list, the cvar config,
+# the README feature table and the web site from it. Keep one entry for each
+# feature.
+#
+# Fields:
+#   id          plugin file name (without .sma) or a client feature name
+#   name        display name
+#   version     version of the source
+#   kind        "own" (our work) or "modified" (third-party, changed by us)
+#   component   "plugin" (AMX Mod X), "client" (Linux client add-on),
+#               "metamod" (Linux Metamod plugin)
+#   platforms   where it works: "linux", "windows"
+#   category    group on the site and in the README
+#   default     true = the installer turns it on; false = in the list, but off
+#   summary     one line
+#   why         how it changes the feel of the game
+#   requires    other entries that must also be on
+#   cvars       recommended values (the installer writes them to the config)
+#   order       load order in the plugin list (low first)
+#   note        a remark that the user must see
+#   credit      people and sources
+
+[[mod]]
+id = "cs2_radar"
+name = "CS2 Radar"
+version = "1.1"
+kind = "own"
+component = "client"
+platforms = ["linux"]
+category = "HUD"
+default = true
+summary = "A CS2-style radar in the top left corner, made ahead of time for 47 official maps, with levels for maps that have floors above each other."
+why = "The stock radar is a small green box. The CS2 radar shows the real map: floors, walls, water, boxes and bomb sites. You can see where your team is at a look, also on maps with two or three floors, such as Nuke, Vertigo and Militia."
+details = [
+  "A tool (tools/gen_radar.py) reads the map geometry and the bot nav mesh. It keeps only the floors that a player can reach, so roofs and the sky box are not drawn.",
+  "Maps with floors above each other get 2 or 3 levels. The radar shows the level of your feet. Other levels are dim, as a cut-away view.",
+  "Team mates in CS2 colours with a direction arrow, the bomb carrier, the dropped or planted bomb, hostages, an X where a team mate died, and spotted enemies in red (with radar_spot).",
+  "Hold TAB for the full map, north up.",
+  "Same cvar names as CS2: cl_radar_scale, cl_hud_radar_scale, cl_radar_rotate, cl_radar_always_centered, cl_hud_radar_background_alpha, cl_hud_radar_map_additive, cl_radar_icon_scale_min, cl_radar_square_with_scoreboard. cs2_radar 0 gives back the stock radar.",
+  "A map with no radar file keeps the stock radar. Run tools/gen_radar.py <map> for a custom map.",
+]
+order = -2
+credit = "Own work. Icons drawn for this project."
+
+[[mod]]
+id = "cs2_crosshair"
+name = "CS2 Crosshair"
+version = "1.4"
+kind = "own"
+component = "client"
+platforms = ["linux"]
+category = "HUD"
+default = true
+summary = "The CS2 crosshair styles, an in-game crosshair builder (F4) and real CS2 share codes."
+why = "You can use the same crosshair as in CS2. Paste your CS2 share code and the crosshair looks the same in Condition Zero."
+details = [
+  "Ten styles after the CS2 list: Dynamic Cross, Dynamic Circle, Classic Dynamic, Static Circle, Static Cross, Shot Feedback, Dot Only, Dynamic Quad, Static Square and Static Quadrant.",
+  "The dynamic styles open with the CS2 inaccuracy of the gun (move, jump, crouch, fire).",
+  "F4 opens the builder panel. F3 changes between this crosshair and the native one. The Esc menu has a 'Crosshair Builder' item.",
+  "Share codes: real CS2 codes (CS + 44 characters). Paste one in the builder to load it, or copy the code of your crosshair.",
+  "The crosshair can follow the recoil: it moves to where the bullets go.",
+  "Settings: czero/addons/cs2_crosshair/crosshair.cfg, also as cvars xhair_<key>.",
+]
+note = "The inaccuracy model of the dynamic styles is a port of CS:GO game code (see the note on CS:GO code in the README)."
+order = -1
+credit = "Own work. Share code layout after akiver/csgo-sharecode (MIT)."
+
+[[mod]]
+id = "cs2_view"
+name = "CS2 View"
+version = "1.2"
+kind = "own"
+component = "client"
+platforms = ["linux"]
+category = "Shooting"
+default = true
+summary = "CS2 view model position, the CS2 screen kick of each shot, and a view that follows the server recoil."
+why = "The gun sits where it sits in CS2, and each shot kicks the screen a little, as in CS2. Shooting feels crisper and the gun takes less of the screen."
+details = [
+  "viewmodel_offset_x / _y / _z with the CS2 defaults 2.5 / 0 / -1.5 (0 0 0 = the stock position).",
+  "cs2_view_punch 1: each shot kicks the screen (not the bullets) by 0.055 x the recoil size, and the kick decays with e^(-18 t) (CS:GO weapon_recoil_view_punch_extra).",
+  "With cs2_weapons_recoil 1, the screen keeps the server aim punch and the crosshair goes to the bullet direction.",
+  "During a defuse, your gun goes down out of view and comes back after the defuse.",
+]
+order = 0
+credit = "Own work."
+
+[[mod]]
+id = "career_menu_fix"
+name = "Career Menu Fix"
+version = "1.0"
+kind = "own"
+component = "client"
+platforms = ["linux"]
+category = "Fixes"
+default = true
+summary = "ESC and Enter no longer close the career round end menu, so the career match does not get stuck."
+why = "In the stock game, ESC on the Continue/Surrender box closes it, and the server then waits for ever. With this fix the menu stays open."
+details = [
+  "The add-on puts its own OnCommand in the two career menu classes. It ignores 'Cancel' and 'Ok' and passes all other commands.",
+  "It checks the client build first. On another build it changes nothing and writes a log line.",
+  "If a match is stuck, type career_continue in the console.",
+]
+order = 0
+credit = "Own work."
+
+[[mod]]
+id = "cs2_weapons"
+name = "CS2 Weapons"
+version = "2.8"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = true
+summary = "CS2 damage, armor penetration, range, head shot multiplier, speed, recoil pattern and inaccuracy for all 24 guns."
+why = "Guns kill in the same number of hits as in CS2, and sprays follow the CS2 patterns. Your CS2 habits work in Condition Zero."
+details = [
+  "Damage, armor ratio, range modifier, head shot multiplier and movement speed from the CS2 weapon data.",
+  "cs2_weapons_recoil 1: the CS2 recoil pattern and inaccuracy for rifles, SMGs, the M249 and pistols. Needs cl_lw 0 on the client.",
+  "Spray reset: release the attack key and the next spray starts at shot one.",
+  "CS2 fire rate for the pistols, and the silenced modes of the M4A1-S and USP-S.",
+  "Kill rewards, reload times, magazines and prices stay as in CZ (see CS2 Economy and CS2 Prices).",
+]
+cvars = [
+  ["cs2_weapons", "1"], ["cs2_weapons_recoil", "1"], ["cs2_weapons_firerate", "0"],
+  ["cs2_weapons_firerate_pistols", "1"], ["cs2_weapons_spread_pistols", "1"],
+  ["cs2_weapons_spray_reset", "1"], ["cs2_crosshair_recoil", "1"], ["cs2_weapons_debug", "0"],
+]
+note = "The recoil and inaccuracy model is a port of CS:GO game code (see the note on CS:GO code in the README)."
+order = 40
+credit = "Own work. Numbers from the CS2 weapons.vdata file."
+
+[[mod]]
+id = "cs2_tracers"
+name = "CS2 Tracers"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = true
+summary = "Tracers on the real path of the bullets, as in CS2, for players and bots."
+why = "You can see where a spray goes, and where enemy fire comes from."
+details = [
+  "Rifles and SMGs: one tracer each third shot. Other guns: each shot.",
+  "cs2_tracers_style 1 = a warm CS2-like tracer, 0 = the stock tracer.",
+]
+cvars = [
+  ["cs2_tracers", "1"], ["cs2_tracers_bots", "1"], ["cs2_tracers_style", "1"],
+  ["cs2_tracers_color", "5"], ["cs2_tracers_frequency", "0"], ["cs2_tracers_debug", "0"],
+]
+order = 60
+credit = "Own work."
+
+[[mod]]
+id = "silencer_default"
+name = "Silencer Default"
+version = "1.2"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = true
+summary = "The M4A1 and the USP always have the silencer on, as the M4A1-S and USP-S in CS2. Bots too."
+why = "In CS2 the silenced guns are the normal ones. Bots also keep the silencer, so the sound of a fight is the same as in CS2."
+cvars = [
+  ["silencer_default", "1"], ["silencer_default_m4a1", "1"], ["silencer_default_usp", "1"],
+  ["silencer_default_team", "0"], ["silencer_default_bots", "1"],
+]
+order = 30
+credit = "Own work."
+
+[[mod]]
+id = "csgo_grenades"
+name = "CS:GO Grenades"
+version = "1.5"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = true
+summary = "CS:GO throws: left click = full, right click = underhand, both = medium; CS:GO flight; smoke pops when it stops."
+why = "Grenade line-ups and short lobs work as in CS:GO and CS2."
+details = [
+  "Throw speed 675 (full), 203 (underhand), 439 (both), with a 1.25x run boost.",
+  "Gravity 0.4 and bounce 0.45 as in CS:GO. A smoke grenade pops when it stops.",
+  "A grenade that a player holds at death drops as a normal pickup, not as a live grenade.",
+  "Jump-throw: bind a key to +jumpthrow (alias in the client config).",
+]
+cvars = [
+  ["csgo_nades", "1"], ["csgo_nades_bots", "1"], ["csgo_nades_velocity", "675"],
+  ["csgo_nades_runboost", "1.25"], ["csgo_nades_gravity", "0.4"], ["csgo_nades_elasticity", "0.45"],
+  ["csgo_nades_smoke_wait", "1"], ["csgo_nades_death_live", "0"], ["csgo_nades_debug", "0"],
+]
+note = "The values come from CS:GO game code (see the note on CS:GO code in the README)."
+order = 20
+credit = "Own work."
+
+[[mod]]
+id = "csgo_shield"
+name = "CS:GO Shield"
+version = "1.1"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = true
+summary = "A raised shield also stops shots on the legs, and takes less explosion damage, as in CS2."
+why = "The stock hit box of the shield covers only the head and the body. Players behind a shield no longer die from leg shots that hit the shield."
+cvars = [
+  ["csgo_shield", "1"], ["csgo_shield_legs", "1"], ["csgo_shield_legs_angle", "60"],
+  ["csgo_shield_blast", "0.5"], ["csgo_shield_blast_crouch", "0.1"], ["csgo_shield_log", "0"],
+]
+order = 45
+credit = "Own work. Values from the public CS2 cvar list."
+
+[[mod]]
+id = "cs2_hit_slow"
+name = "CS2 Hit Slowdown"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = true
+summary = "The speed limit after a hit depends on the gun, as in CS2 (tagging)."
+why = "A hit from an AWP slows more than a hit from a pistol. Running through fire works as in CS2."
+cvars = [["cs2_hit_slow", "1"], ["cs2_hit_slow_recover", "0.4"]]
+note = "cs2_hit_slow_recover is an estimate: the CS2 weapon file does not have it."
+order = 75
+credit = "Own work."
+
+[[mod]]
+id = "reload_animation_sync"
+name = "Reload Animation Sync"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Shooting"
+default = false
+summary = "Reload timers that match the animations of the CS:GO Weapon Pack (Update #4) view models."
+why = "With that model pack, the magazine goes in on screen at the same time as the ammo count changes."
+note = "Turn it on only if you use the CS:GO Weapon Pack Update #4 (GameBanana). With other models, run tools/gen_reload_animation_data.py first."
+cvars = [
+  ["reload_animation_sync", "1"], ["reload_animation_sync_shotguns", "1"], ["reload_animation_sync_debug", "0"],
+]
+order = 55
+credit = "Own work. Data from the CS:GO Weapon Pack Update #4 models."
+
+[[mod]]
+id = "silent_reload"
+name = "Silent Reload"
+version = "1.3"
+kind = "own"
+component = "plugin"
+platforms = ["linux"]
+category = "Shooting"
+default = true
+summary = "Hold R during a reload for a slow, silent reload, as in CS2."
+why = "You can reload near an enemy without a sound. Bots with Bot Ear do not hear it."
+requires = ["cs2_view"]
+cvars = [["silent_reload", "1"]]
+note = "Needs the Linux client add-on (the slow animation and the muted sound). Bot Ear makes bots ignore a silent reload."
+order = 105
+credit = "Own work."
+
+[[mod]]
+id = "cs2_economy"
+name = "CS2 Economy"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Economy"
+default = true
+summary = "CS2 round money: win and loss ladder, plant and defuse bonus, team money list, round MVP."
+why = "Eco rounds, force buys and loss bonus work as in CS2, so the buy plans of CS2 also work here."
+details = [
+  "Win $3250 ($3500 for a bomb win), loss $1400 to $3400 with a step down after a win.",
+  "$300 for the planter and the defuser.",
+  "Chat lines for the awards, the money of team mates in freeze time, and a round MVP.",
+]
+cvars = [
+  ["cs2_economy", "1"], ["cs2_economy_start_loss", "1"], ["cs2_economy_teammoney", "1"], ["cs2_economy_mvp", "1"],
+]
+order = 90
+credit = "Own work."
+
+[[mod]]
+id = "cs2_prices"
+name = "CS2 Prices"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Economy"
+default = true
+summary = "CS2 prices: vest $600, AK-47 $2700, M4A1 $2900, Glock and USP $200, P228 and Elites $300, Five-seveN $500, Deagle $700."
+why = "The same buy costs as in CS2, for players and bots."
+note = "The installer also changes the price on the buy menu buttons (copies in czero_addon)."
+cvars = [["cs2_prices", "1"]]
+order = 85
+credit = "Own work."
+
+[[mod]]
+id = "cs2_kill_rewards"
+name = "CS2 Kill Rewards"
+version = "1.1"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Economy"
+default = true
+summary = "The CS2 kill award of each gun: AWP $100, SMG $600, M3 $900, knife $1500."
+why = "SMG kills pay more and AWP kills pay less, as in CS2."
+cvars = [["cs2_kill_rewards", "1"], ["cs2_kill_rewards_chat", "1"]]
+order = 10
+credit = "Own work."
+
+[[mod]]
+id = "cs2_reserve_ammo"
+name = "CS2 Reserve Ammo"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Economy"
+default = true
+summary = "Free, full reserve ammo at each spawn and with each new gun, as in CS2. Ammo buy commands are off."
+why = "You never buy ammo again. A dropped gun keeps its reserve ammo."
+cvars = [["cs2_reserve_ammo", "1"]]
+order = 70
+credit = "Own work."
+
+[[mod]]
+id = "autobuy_keep"
+name = "Autobuy Keep"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Economy"
+default = true
+summary = "F1 autobuy and F2 rebuy do not replace a main gun or a shield that you already have."
+why = "A second press of F1 no longer drops your gun for another one."
+cvars = [["autobuy_keep", "1"]]
+order = 35
+credit = "Own work."
+
+[[mod]]
+id = "round_damage"
+name = "Round Damage Report"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "HUD"
+default = true
+summary = "At round end: the CS2 damage report in the console, and a short list on the HUD."
+why = "You can see how much damage you gave and took, and to whom, as in CS2."
+cvars = [["round_damage", "1"], ["round_damage_hud", "1"]]
+order = 80
+credit = "Own work."
+
+[[mod]]
+id = "armor_hud"
+name = "Armor HUD"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "HUD"
+default = true
+summary = "The armor value flashes when you buy a helmet."
+why = "The stock HUD gives no sign of a helmet upgrade at 100 armor."
+cvars = [["armor_hud", "1"]]
+order = 36
+credit = "Own work."
+
+[[mod]]
+id = "c4_beep"
+name = "C4 Beep"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "HUD"
+default = true
+summary = "The planted bomb beeps faster as the time goes down, from 1 s to 0.15 s, as in CS2."
+why = "You can hear how much time is left, as in CS2."
+cvars = [["c4_beep", "1"]]
+order = 95
+credit = "Own work."
+
+[[mod]]
+id = "radar_spot"
+name = "Radar Spot"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux"]
+category = "HUD"
+default = true
+summary = "Enemies that a team mate can see show as red dots on your radar, as in CS2."
+why = "Your bot team mates share what they see, as CS2 team mates do."
+requires = ["cs2_radar"]
+cvars = [["radar_spot", "1"], ["radar_spot_fov", "110"]]
+note = "Needs the Linux client add-on, which draws the red dots."
+order = 96
+credit = "Own work."
+
+[[mod]]
+id = "defuse_anim"
+name = "Defuse Animation"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "HUD"
+default = true
+summary = "Other players see the defuser kneel and work on the bomb, as in CS2."
+why = "In the stock game a defuser just stands. Now you can see a defuse from a distance."
+cvars = [["defuse_anim", "1"]]
+note = "With the Linux client add-on, your own gun also goes down during a defuse."
+order = 100
+credit = "Own work."
+
+[[mod]]
+id = "jump_penalty"
+name = "CS:GO Movement"
+version = "1.2"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Movement"
+default = true
+summary = "CS:GO acceleration, stop speed and air control, and a lighter jump penalty."
+why = "Movement feels closer to CS:GO: quicker starts and stops, and less speed loss after a jump."
+cvars = [
+  ["sv_airaccelerate", "12"], ["movement_jump_penalty", "0.2"], ["movement_lock_physics", "1"],
+  ["movement_accelerate", "5.5"], ["movement_friction", "4"], ["movement_stopspeed", "80"],
+]
+note = "Friction stays at 4 (not the CS:GO 5.2): in GoldSrc, 5.2 stops crouch-walk with rifles."
+order = 25
+credit = "Own work."
+
+[[mod]]
+id = "cs2_fall_damage"
+name = "CS2 Fall Damage"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Movement"
+default = true
+summary = "The CS:GO/CS2 fall damage rule: short drops are free, long drops hurt more."
+why = "A drop of 210 units costs 0 HP (CZ: 17). Jump-downs from boxes work as in CS2."
+cvars = [["cs2_fall_damage", "1"], ["cs2_fall_damage_scale", "1.0"]]
+order = 110
+credit = "Own work. Formula from the Valve Developer Community wiki."
+
+[[mod]]
+id = "csgo_flash"
+name = "CS:GO Flash"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Bots"
+default = true
+summary = "CS:GO flash rules: bots get flashed as players do in CS:GO, and you get the CS:GO screen effect."
+why = "In the stock game, bots are almost never blind. Now a good flash wins a fight against bots."
+details = [
+  "Range 3000, angle steps, partial flash, players do not block the flash.",
+  "Blind for the hold time plus half of the fade.",
+  "A light burst at the pop.",
+]
+cvars = [
+  ["csgo_flash", "1"], ["csgo_flash_bots", "1"], ["csgo_flash_humans", "1"],
+  ["csgo_flash_pop", "1"], ["csgo_flash_debug", "0"],
+]
+note = "The flash rules are a port of CS:GO game code (see the note on CS:GO code in the README)."
+order = 50
+credit = "Own work."
+
+[[mod]]
+id = "bot_team_flash"
+name = "Bot Team Flash"
+version = "1.1"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Bots"
+default = true
+summary = "Team mate bots aim their flashes so that the flash pops out of your sight and in front of the enemies."
+why = "Bot flashes help you and no longer blind you most of the time."
+requires = ["csgo_grenades", "csgo_flash"]
+cvars = [
+  ["bot_team_flash", "1"], ["bot_team_flash_aim", "1"], ["bot_team_flash_delay", "0.4"],
+  ["bot_team_flash_protect", "0"], ["bot_team_flash_log", "0"],
+]
+order = 200
+credit = "Own work."
+
+[[mod]]
+id = "bot_kits"
+name = "Bot Kits"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Bots"
+default = true
+summary = "CT bots on Hard and Expert buy a defuse kit when they keep enough money for the next round."
+why = "Expert CT bots defuse in 5 s, as good players do."
+cvars = [["bot_kits", "1"], ["bot_kits_keep", "1000"], ["bot_kits_min_level", "2"], ["bot_kits_log", "0"]]
+order = 120
+credit = "Own work."
+
+[[mod]]
+id = "bot_ear"
+name = "Bot Ear"
+version = "1.2"
+kind = "own"
+component = "metamod"
+platforms = ["linux"]
+category = "Bots"
+default = true
+summary = "Bots no longer hear sounds through walls. A sound must reach them along a walkable path."
+why = "Stock bots turn to footsteps behind a wall as if the wall was not there. With Bot Ear you can sneak past them."
+cvars = [["bot_ear", "1"], ["bot_ear_path_scale", "1.0"], ["bot_ear_wall", "0"], ["bot_ear_debug", "0"]]
+note = "A Metamod plugin for the Linux game build. It reads addresses from cs.so at load time and does nothing if a symbol is missing."
+order = 0
+credit = "Own work."
+
+[[mod]]
+id = "respawn"
+name = "Respawn from Bots (bot takeover)"
+version = "1.5.8"
+kind = "modified"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Bots"
+default = true
+summary = "When you are dead, press E to take over the team mate bot that you watch, as in CS:GO."
+why = "In offline games, you play more of each round."
+cvars = [["respawn_cost", "0"], ["respawn_times", "3"], ["respawn_protect", "1.0"]]
+note = "Licence: AGPL-3.0-or-later (the original licence). Our change: the respawn_protect cvar (seconds with no damage after a takeover)."
+order = 5
+credit = "SPiNX (github.com/djearthquake/amxx). Changed by KonScanner."
+
+[[mod]]
+id = "spawn_guard"
+name = "Spawn Guard"
+version = "1.2"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Fixes"
+default = true
+summary = "No deaths at round start when a team has more players than free spawn points; players that missed the spawn come back."
+why = "With many bots, the stock game kills players at round start (200 damage at a full spawn point). This plugin stops it."
+cvars = [["spawn_guard", "1"], ["spawn_guard_revive", "1"], ["spawn_guard_log", "0"]]
+order = 65
+credit = "Own work."
+
+[[mod]]
+id = "campaign_restart"
+name = "Campaign Restart"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Fixes"
+default = true
+summary = "In a career match, sv_restart restarts the round but keeps the tasks, the score and the money."
+why = "The stock restart sets the whole career match back to the start."
+cvars = [["campaign_restart", "1"]]
+order = 66
+credit = "Own work."
+
+[[mod]]
+id = "weapon_drop_bounce"
+name = "Weapon Drop Bounce"
+version = "1.2"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Fixes"
+default = true
+summary = "Dropped guns bounce off walls and stop on the floor; a dead player drops the main gun and the pistol."
+why = "Guns no longer go into walls, and you can pick up both guns of a dead player."
+cvars = [
+  ["drop_bounce", "1"], ["drop_bounce_friction", "0.55"], ["drop_bounce_clear", "24"], ["drop_bounce_both", "1"],
+]
+order = 68
+credit = "Own work."
+
+[[mod]]
+id = "hostage_assist"
+name = "Hostage Assist"
+version = "1.3"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Fixes"
+default = true
+summary = "Hostages that get stuck or fall behind move to a free spot near their leader. H moves the nearest hostage to you."
+why = "Hostage rescues no longer fail because a hostage is stuck on a door or a box."
+cvars = [
+  ["hostage_assist", "1"], ["hostage_assist_noclip", "1"], ["hostage_assist_stucktime", "2.0"],
+  ["hostage_assist_minrange", "250"], ["hostage_assist_catchup", "700"], ["hostage_assist_debug", "0"],
+]
+order = 15
+credit = "Own work."
+
+[[mod]]
+id = "bot_sight_log"
+name = "Bot Sight Log (diagnostic)"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Tools"
+default = false
+summary = "Writes one log line each time a bot fires at a human, with a real line-of-sight trace. For bug reports only."
+why = "It helps to find out if a bot really fired through a wall."
+order = 300
+credit = "Own work."
