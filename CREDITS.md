@@ -27,6 +27,10 @@ czero-modernized stands on the work of many people. This file names each project
 | [totalcsgo.com command pages](https://totalcsgo.com/commands) | CS2 shield values. |
 | CS2 crosshair guides ([crosshair-pro.com](https://crosshair-pro.com/guides/cs2-crosshair-update/), [skinsmonkey.com](https://skinsmonkey.com/blog/cs2-crosshair-update-september-2026/), [cs2news.gg](https://cs2news.gg/cs2-update/cs2-update-2026-09-30-166402)) | The text descriptions of the newer CS2 crosshair styles. |
 
+## Game art in the banner
+
+The banner at the top of the README, which is also the social preview (`site/img/social-preview.jpg`), uses the Counter-Strike: Condition Zero menu art and logo from the game files. The art is by Valve Corporation and Turtle Rock Studios. Counter-Strike and Condition Zero are trademarks of Valve Corporation. The radar (de_nuke) and the crosshair in the banner come from this mod. If Valve asks, we will replace the banner.
+
 ## Mods that go well with czero-modernized
 
 These mods are not in this repository, because they are not ours to share. Get them from their authors' pages. We list the changes that we made for our own game, so that you can make them if you want to.
