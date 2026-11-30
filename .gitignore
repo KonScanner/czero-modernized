@@ -1,0 +1,95 @@
+# czero-modernized
+# The public repository holds only our source code, our data and our documents.
+# Valve game files and third-party mods are linked (CREDITS.md), never re-hosted.
+
+# --- Build output (scripts/build.py, CI and the release workflow) ---
+/dist/
+/_site/
+/build/
+/pkg/
+/czero-modernized-*.tar.gz
+/czero-modernized-*.zip
+/SHA256SUMS.txt
+/notes.md
+*.amxx
+*.amx
+*.o
+*.so
+*.dll
+*.exe
+
+# --- Test output ---
+/tests/strips/
+/tests/*.rgba
+/test-results/
+/playwright-report/
+/.playwright-mcp/
+
+# --- Valve and third-party game files: never re-host them ---
+*.vdata
+*.vpk
+*.bsp
+*.nav
+*.mdl
+*.spr
+*.wad
+*.wav
+*.mp3
+*.dem
+*.bmp
+*.tga
+czero_english.txt
+titles.txt
+liblist.gam
+
+# --- Local game configs (they hold personal binds and settings) ---
+config.cfg
+userconfig.cfg
+autoexec.cfg
+
+# --- Private files: keys, tokens, passwords ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+id_rsa*
+id_ed25519*
+*secret*
+*credentials*
+
+# --- Assistant and plan files (local only) ---
+CLAUDE.md
+.claude/
+plans/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# --- Node (lint and site check tools) ---
+node_modules/
+
+# --- Backups and temporary files of the tools ---
+*.bak
+*.new
+*.tmp
+*.orig
+*.rej
+*.log
+
+# --- Editors and operating systems ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,21 @@
+# Buy menu button prices for CS2 Prices. The installer copies each stock file from
+# cstrike/resource/UI/ to czero_addon/resource/UI/ and sets "cost" of the button
+# with this "command". The cost only controls when the button is grey; the
+# cs2_prices plugin sets the real price.
+# file	command	cost
+BuyEquipment_CT.res	vest	600
+BuyEquipment_CT.res	vesthelm	350
+BuyEquipment_TER.res	vest	600
+BuyEquipment_TER.res	vesthelm	350
+BuyPistols_CT.res	glock	200
+BuyPistols_CT.res	usp	200
+BuyPistols_CT.res	p228	300
+BuyPistols_CT.res	deagle	700
+BuyPistols_CT.res	fn57	500
+BuyPistols_TER.res	glock	200
+BuyPistols_TER.res	usp	200
+BuyPistols_TER.res	p228	300
+BuyPistols_TER.res	deagle	700
+BuyPistols_TER.res	elites	300
+BuyRifles_CT.res	m4a1	2900
+BuyRifles_TER.res	ak47	2700

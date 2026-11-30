@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AMXX_LINUX: amxmodx-1.10.0-git5490-base-linux.tar.gz
+  AMXX_LINUX_SHA: ca8aae6fa1c5fdd9951eb4aaececb4d3f48a72543a15d223176e6a0187079de0
+
+jobs:
+  build:
+    name: Build, lint and test (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the 32-bit compiler, Mesa (offscreen OpenGL) and ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib xvfb xauth libegl-dev libgl-dev libgl1-mesa-dri shellcheck
+
+      - name: Get the AMX Mod X compiler (official build, SHA-256 checked)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/amxx.tar.gz" "https://www.amxmodx.org/amxxdrop/1.10/$AMXX_LINUX"
+          echo "$AMXX_LINUX_SHA  $RUNNER_TEMP/amxx.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/amxx"
+          tar -xzf "$RUNNER_TEMP/amxx.tar.gz" -C "$RUNNER_TEMP/amxx"
+
+      - name: Build (plugins, client add-on, Bot Ear, configs, site) and check the README table
+        run: python scripts/build.py --amxx-dir "$RUNNER_TEMP/amxx/addons/amxmodx" --check
+
+      - name: Lint (Ruff, ShellCheck)
+        run: |
+          pip install ruff==0.17.4
+          ruff check .
+          shellcheck install.sh tests/*.sh
+
+      - name: Tests (recoil view, flash fuse, Python tools, radar render on all maps, installer)
+        run: |
+          pip install numpy
+          xvfb-run -a tests/run_tests.sh
+
+      - name: Feature list
+        run: |
+          {
+            echo "## Features in this build"
+            sed -n '/<!-- features:start -->/,/<!-- features:end -->/p' README.md | sed '1d;$d'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site/
+
+  windows:
+    name: Installer test (Windows PowerShell 5.1)
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $found = Invoke-ScriptAnalyzer -Path install.ps1, tests/installer_test.ps1 -Severity Error
+          $found | Format-Table -AutoSize
+          if ($found) { exit 1 }
+
+      - name: Installer test
+        shell: powershell
+        run: .\tests\installer_test.ps1
+
+  pages:
+    name: Deploy the web site
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,71 @@
+name: Bug report
+description: A feature does not work, or the game shows an error.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Please give the details below, so that we can find the problem.
+        Before you start: make sure that you use the newest release, and that the launch options are set.
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Linux (Steam from the package manager or steam.deb)
+        - Linux (Flatpak Steam)
+        - Linux (Snap Steam)
+        - Steam Deck
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: czero-modernized version
+      description: The version is in the file VERSION of the archive.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Feature
+      description: The name of the feature, as in the feature list of the README.
+      placeholder: "CS2 Radar"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make the problem occur again
+      placeholder: |
+        1. Start a game on de_dust2 with 5 bots.
+        2. Buy an AK-47.
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: launch
+    attributes:
+      label: Launch options
+      placeholder: "-dll addons/metamod/dlls/metamod.so -addons -insecure"
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Other mods or plugins in the game (for example CS:GO weapon models, player models, campaign packs).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        The newest file from `czero/addons/amxmodx/logs/`, and the game console text if there is an error.
+        You can also drag the file into this box.
+      render: text

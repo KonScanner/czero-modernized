@@ -1,0 +1,164 @@
+	"xhair_enabled"
+	{
+		"CS2 crosshair"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"xhair_style"
+	{
+		"Crosshair style"
+		{
+			LIST
+			"Dynamic Cross" "0"
+			"Dynamic Circle" "1"
+			"Classic Dynamic" "2"
+			"Static Circle" "3"
+			"Static Cross" "4"
+			"Shot Feedback" "5"
+			"Dot Only" "6"
+			"Dynamic Quad" "7"
+			"Static Square" "8"
+			"Static Quadrant" "9"
+		}
+		{ "0" }
+	}
+
+	"xhair_recoil"
+	{
+		"Crosshair follows recoil"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"xhair_open_moving"
+	{
+		"Crosshair opens when moving"
+		{ BOOL }
+		{ "0" }
+	}
+
+	"xhair_length"
+	{
+		"Crosshair length"
+		{ NUMBER 0.0 60.0 }
+		{ "5" }
+	}
+
+	"xhair_thickness"
+	{
+		"Crosshair thickness"
+		{ NUMBER 1.0 16.0 }
+		{ "2" }
+	}
+
+	"xhair_gap"
+	{
+		"Crosshair gap"
+		{ NUMBER -20.0 60.0 }
+		{ "3" }
+	}
+
+	"xhair_dot"
+	{
+		"Crosshair center dot"
+		{ BOOL }
+		{ "0" }
+	}
+
+	"xhair_tstyle"
+	{
+		"Crosshair T style"
+		{ BOOL }
+		{ "0" }
+	}
+
+	"xhair_r"
+	{
+		"Crosshair red"
+		{ NUMBER 0.0 255.0 }
+		{ "50" }
+	}
+
+	"xhair_g"
+	{
+		"Crosshair green"
+		{ NUMBER 0.0 255.0 }
+		{ "250" }
+	}
+
+	"xhair_b"
+	{
+		"Crosshair blue"
+		{ NUMBER 0.0 255.0 }
+		{ "50" }
+	}
+
+	"xhair_a"
+	{
+		"Crosshair alpha"
+		{ NUMBER 0.0 255.0 }
+		{ "255" }
+	}
+
+	"xhair_outline"
+	{
+		"Crosshair outline"
+		{
+			LIST
+			"Off" "0"
+			"Full" "1"
+			"Half" "2"
+		}
+		{ "0" }
+	}
+
+	"xhair_outline_r"
+	{
+		"Outline red"
+		{ NUMBER 0.0 255.0 }
+		{ "0" }
+	}
+
+	"xhair_outline_g"
+	{
+		"Outline green"
+		{ NUMBER 0.0 255.0 }
+		{ "0" }
+	}
+
+	"xhair_outline_b"
+	{
+		"Outline blue"
+		{ NUMBER 0.0 255.0 }
+		{ "0" }
+	}
+
+	"xhair_outline_a"
+	{
+		"Outline alpha"
+		{ NUMBER 0.0 255.0 }
+		{ "255" }
+	}
+
+	"xhair_limit"
+	{
+		"Crosshair spread limit"
+		{ NUMBER 0.0 200.0 }
+		{ "64" }
+	}
+
+	"xhair_scale"
+	{
+		"Crosshair spread scale %"
+		{ NUMBER 5.0 200.0 }
+		{ "50" }
+	}
+
+	"xhair_quadrant"
+	{
+		"Crosshair quadrant size"
+		{ NUMBER 2.0 40.0 }
+		{ "8" }
+	}
+

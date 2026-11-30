@@ -1,0 +1,6 @@
+	"55"
+	{
+		"label" "Crosshair Builder"
+		"command" "engine xhair_builder"
+		"OnlyInGame" "1"
+	}

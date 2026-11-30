@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  AMXX_LINUX: amxmodx-1.10.0-git5490-base-linux.tar.gz
+  AMXX_LINUX_SHA: ca8aae6fa1c5fdd9951eb4aaececb4d3f48a72543a15d223176e6a0187079de0
+
+jobs:
+  release:
+    name: Build and publish the release archives
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check that the tag and the VERSION file agree
+        run: test "v$(cat VERSION)" = "$GITHUB_REF_NAME"
+
+      - name: Install the 32-bit compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib
+
+      - name: Get the AMX Mod X compiler (official build, SHA-256 checked)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/amxx.tar.gz" "https://www.amxmodx.org/amxxdrop/1.10/$AMXX_LINUX"
+          echo "$AMXX_LINUX_SHA  $RUNNER_TEMP/amxx.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/amxx"
+          tar -xzf "$RUNNER_TEMP/amxx.tar.gz" -C "$RUNNER_TEMP/amxx"
+
+      - name: Build
+        run: python scripts/build.py --amxx-dir "$RUNNER_TEMP/amxx/addons/amxmodx" --check
+
+      - name: Package
+        run: |
+          V=$(cat VERSION)
+          L=czero-modernized-$V-linux
+          W=czero-modernized-$V-windows
+          mkdir -p "pkg/$L/dist" "pkg/$W/dist" "pkg/$W/game" "pkg/$W/tools"
+          cp -r install.sh VERSION LICENSE README.md CREDITS.md CHANGELOG.md game client tools "pkg/$L/"
+          cp -r dist/plugins dist/linux "pkg/$L/dist/"
+          cp install.ps1 install.bat VERSION LICENSE README.md CREDITS.md CHANGELOG.md "pkg/$W/"
+          cp game/buy_prices.tsv "pkg/$W/game/"
+          cp tools/gen_weapon_names.py "pkg/$W/tools/"
+          cp -r dist/plugins dist/windows "pkg/$W/dist/"
+          tar -czf "$L.tar.gz" -C pkg "$L"
+          (cd pkg && zip -qr "../$W.zip" "$W")
+          sha256sum "$L.tar.gz" "$W.zip" > SHA256SUMS.txt
+          awk -v v="## $V" '$0 ~ "^## " {p = (index($0, v) == 1)} p' CHANGELOG.md > notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          gh release create "$GITHUB_REF_NAME" \
+            "czero-modernized-$V-linux.tar.gz" "czero-modernized-$V-windows.zip" SHA256SUMS.txt \
+            --title "czero-modernized $V" --notes-file notes.md
