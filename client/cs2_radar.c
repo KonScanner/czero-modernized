@@ -440,6 +440,27 @@ static void load_icons(void)
 		log_line("radar: %s", "icons.rad missing or bad, no icons");
 }
 
+/* The current map, from the level name ("maps/de_dust2.bsp" -> "de_dust2"). */
+static void map_name(char *out, unsigned int size)
+{
+	out[0] = 0;
+	const char *level = ENGINE(levelname_fn, ENG_GETLEVELNAME)();
+	if (!level || !level[0])
+		return;
+	const char *base = level;
+	for (const char *p = level; *p; p++) {
+		if (*p == '/' || *p == '\\')
+			base = p + 1;
+	}
+	unsigned int n = 0;
+	while (base[n] && base[n] != '.' && n + 1 < size) {
+		char c = base[n];
+		out[n] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;  /* the radar files have lower-case names */
+		n++;
+	}
+	out[n] = 0;
+}
+
 /* Load the data of the current map, once for each map. */
 static void radar_load(const char *map)
 {
@@ -490,6 +511,26 @@ static struct {
 	int valid;
 	float pos[3];
 } g_hostage[RADAR_HOSTAGES];
+static char g_hostageMap[64];   /* the map of the hostages in g_hostage */
+
+/* The server sends hostage positions on a hostage map only, and nothing at a map
+ * change. So forget the hostages of the last map at the first hostage message or
+ * the first frame on a new map. Else a bomb map after cs_havana shows hostages. */
+static void hostage_map(const char *map)
+{
+	if (!strcmp(map, g_hostageMap))
+		return;
+	for (int i = 0; i < RADAR_HOSTAGES; i++)
+		g_hostage[i].valid = 0;
+	snprintf(g_hostageMap, sizeof(g_hostageMap), "%s", map);
+}
+
+static void hostage_map_now(void)
+{
+	char map[64];
+	map_name(map, sizeof(map));
+	hostage_map(map);
+}
 
 static command_fn g_realShowScores, g_realHideScores;
 static int g_scoresDown;
@@ -574,6 +615,7 @@ static int msg_bombpickup(const char *name, int size, void *buffer)
 static int msg_hostagepos(const char *name, int size, void *buffer)
 {
 	const unsigned char *d = buffer;
+	hostage_map_now();
 	if (size >= 8 && d[1] < RADAR_HOSTAGES) {
 		g_hostage[d[1]].valid = 1;
 		for (int k = 0; k < 3; k++)
@@ -585,6 +627,7 @@ static int msg_hostagepos(const char *name, int size, void *buffer)
 static int msg_hostagek(const char *name, int size, void *buffer)
 {
 	const unsigned char *d = buffer;
+	hostage_map_now();
 	if (size >= 1 && d[0] < RADAR_HOSTAGES)
 		g_hostage[d[0]].valid = 0;
 	return call_real(g_realHostageK, name, size, buffer);
@@ -983,26 +1026,6 @@ static void stock_radar(int hide)
 	ENGINE(clientcmd_fn, ENG_CLIENTCMD)(hide ? "hideradar" : "drawradar");
 }
 
-static void map_name(char *out, unsigned int size)
-{
-	out[0] = 0;
-	const char *level = ENGINE(levelname_fn, ENG_GETLEVELNAME)();
-	if (!level || !level[0])
-		return;
-	const char *base = level;
-	for (const char *p = level; *p; p++) {
-		if (*p == '/' || *p == '\\')
-			base = p + 1;
-	}
-	unsigned int n = 0;
-	while (base[n] && base[n] != '.' && n + 1 < size) {
-		char c = base[n];
-		out[n] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;  /* the radar files have lower-case names */
-		n++;
-	}
-	out[n] = 0;
-}
-
 /* The panel and the map transform of this frame. */
 static void radar_layout(radar_xform_t *t, int square)
 {
@@ -1050,6 +1073,7 @@ static void radar_draw(int intermission)
 {
 	char map[64];
 	map_name(map, sizeof(map));
+	hostage_map(map);
 	int want = cvar_value(g_cvRadar, 1.0f) != 0.0f && map[0] && gl_ready();
 	if (want)
 		radar_load(map);
