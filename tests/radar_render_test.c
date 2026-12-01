@@ -73,6 +73,22 @@ static void radar_msg(int id, float x, float y, float z)
 	radar_note(id, b, 7);
 }
 
+static void hostage_msg(int index, float x, float y, float z)
+{
+	unsigned char b[8] = { 1, (unsigned char)index };
+	short v[3] = { (short)(x * 8), (short)(y * 8), (short)(z * 8) };
+	memcpy(b + 2, v, 6);
+	msg_hostagepos("HostagePos", 8, b);
+}
+
+static int hostage_count(void)
+{
+	int n = 0;
+	for (int i = 0; i < RADAR_HOSTAGES; i++)
+		n += g_hostage[i].valid;
+	return n;
+}
+
 static void dump(const char *path)
 {
 	static unsigned char px[W * H * 4];
@@ -283,6 +299,27 @@ int main(int argc, char **argv)
 	dump("radar_nuke.rgba");
 	printf("nuke: %d level(s), showing level %d\n", g_rm.levels, g_level);
 	if (g_rm.levels != 2 || g_level != 0) { printf("FAIL: nuke level\n"); g_fail = 1; }
+	g_bomb.state = 0;
+
+	/* Hostages belong to one map. cs_havana_cz has 4. On cs_office_cz the first
+	 * hostage message comes before the first frame. de_torn_cz has none. */
+	g_levelName = "maps/cs_havana_cz.bsp";
+	for (int i = 0; i < 4; i++)
+		hostage_msg(i, -1200.0f + 300.0f * (float)i, 900.0f, 16.0f);
+	scene();
+	if (hostage_count() != 4)
+		fail("cs_havana_cz", "hostages", hostage_count());
+	g_levelName = "maps/cs_office_cz.bsp";
+	hostage_msg(0, -900.0f, -1700.0f, -240.0f);
+	scene();
+	if (hostage_count() != 1)
+		fail("cs_office_cz", "hostages after a map change", hostage_count());
+	g_levelName = "maps/de_torn_cz.bsp";
+	scene();
+	if (hostage_count() != 0)
+		fail("de_torn_cz", "hostages of the last map", hostage_count());
+	else
+		printf("hostages: cleared at a map change\n");
 
 	for (int i = 1; i < argc; i++)
 		all_modes(argv[i]);

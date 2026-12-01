@@ -25,7 +25,7 @@
 [[mod]]
 id = "cs2_radar"
 name = "CS2 Radar"
-version = "1.1"
+version = "1.2"
 kind = "own"
 component = "client"
 platforms = ["linux"]
