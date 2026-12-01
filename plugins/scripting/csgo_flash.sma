@@ -23,7 +23,21 @@
  * does not see, moves away and fires blindly (stock bot code).
  *
  * Humans: the stock CZ screen effect stays unless csgo_flash_humans is 1;
- * then the plugin sends the CS:GO fade in place of the stock one.
+ * then the plugin draws the CS:GO screen effect in place of the stock one
+ * (CCSPlayer::Blind, C_CSPlayer::UpdateFlashBangEffect):
+ *   - The screen time is fade / 1.4. The hold time is not a part of it:
+ *     in CS:GO it only sets how long the player counts as blind.
+ *   - The screen is fully white while more than 3 s are left. In the last
+ *     3 s the white is 255 x (time left / 3)^2, so half of it is gone
+ *     after 0.9 s.
+ *   - A flash during an earlier one does not cut the earlier one short.
+ *   - Death and spawn clear the screen (not a death fade to black).
+ *   A GoldSrc ScreenFade fades in a straight line. Thus the plugin sends a
+ *   new fade each 0.1 s of the last 3 s, along the curve. The CS:GO
+ *   after-image (a still picture of the moment of the flash) is not
+ *   possible in GoldSrc.
+ *   Example: a flash 300 units in front of you gives 4.8 s, 1.8 s of it
+ *   fully white. Version 1.0 gave 3.4 s of white plus a 6.8 s fade.
  *
  * Pop: a short bright white light and a flare sprite at the detonation.
  *
@@ -31,6 +45,7 @@
  *   csgo_flash          1   0 = off
  *   csgo_flash_bots     1   CS:GO blind rules for bots
  *   csgo_flash_humans   0   1 = CS:GO screen effect for human players too
+ *   csgo_flash_screen_time 1.0  scale of the screen time (1.0 = CS:GO)
  *   csgo_flash_pop      1   light burst and flare at the detonation
  *   csgo_flash_debug    0   1 = log each flashed player to the AMXX log
  */
@@ -40,7 +55,7 @@
 #include <hamsandwich>
 
 #define PLUGIN  "CS:GO Flash"
-#define VERSION "1.0"
+#define VERSION "1.1"
 #define AUTHOR  "KonScanner"
 
 #define FLASH_RADIUS     3000.0
@@ -51,6 +66,10 @@
 #define FLARE_SPRITE     "sprites/flare1.spr"
 #define FADE_UNIT        4096.0	// ScreenFade times are seconds * (1 << 12)
 #define FFADE_IN         0x0000
+#define SCREEN_DIVISOR   1.4	// CCSPlayer::Blind: fadeTime /= 1.4
+#define FULL_WHITE_LEFT  3.0	// UpdateFlashBangEffect: fully white while more is left
+#define SCREEN_STEP      0.1
+#define TASK_SCREEN      7600
 
 new bool:g_inFlash;
 new Float:g_preUntil[MAX_PLAYERS + 1], Float:g_preStart[MAX_PLAYERS + 1];
@@ -58,7 +77,11 @@ new Float:g_preHold[MAX_PLAYERS + 1], Float:g_preFade[MAX_PLAYERS + 1];
 new g_preAlpha[MAX_PLAYERS + 1];
 new g_flareSprite, g_msgScreenFade;
 
-new g_pEnable, g_pBots, g_pHumans, g_pPop, g_pDebug;
+// The CS:GO screen effect of each human: the end time, and the blind start
+// time that this plugin set (another plugin can put an earlier state back).
+new Float:g_screenEnd[MAX_PLAYERS + 1], Float:g_screenStart[MAX_PLAYERS + 1];
+
+new g_pEnable, g_pBots, g_pHumans, g_pPop, g_pDebug, g_pScreenTime, g_pFadeToBlack;
 
 public plugin_precache()
 {
@@ -74,9 +97,12 @@ public plugin_init()
 	g_pHumans = register_cvar("csgo_flash_humans", "0");
 	g_pPop    = register_cvar("csgo_flash_pop", "1");
 	g_pDebug  = register_cvar("csgo_flash_debug", "0");
+	g_pScreenTime = register_cvar("csgo_flash_screen_time", "1.0");
 
 	RegisterHam(Ham_Think, "grenade", "fw_GrenadeThink");
 	RegisterHam(Ham_Think, "grenade", "fw_GrenadeThink_Post", 1);
+	RegisterHam(Ham_Spawn, "player", "fw_PlayerSpawn_Post", 1);
+	RegisterHam(Ham_Killed, "player", "fw_PlayerKilled_Post", 1);
 
 	g_msgScreenFade = get_user_msgid("ScreenFade");
 	register_message(g_msgScreenFade, "msg_ScreenFade");
@@ -299,17 +325,108 @@ apply_blind(id, Float:fade, Float:hold, bool:bot)
 	set_ent_data(id, "CBasePlayer", "m_blindAlpha", 255);
 
 	if (!bot)
+		start_screen(id, now, fade / SCREEN_DIVISOR * floatmax(get_pcvar_float(g_pScreenTime), 0.0));
+}
+
+/* ---------- CS:GO screen effect (humans) ---------- */
+
+public plugin_cfg()
+{
+	g_pFadeToBlack = get_cvar_pointer("mp_fadetoblack");
+}
+
+public client_disconnected(id)
+{
+	remove_task(TASK_SCREEN + id);
+	g_screenEnd[id] = 0.0;
+}
+
+public fw_PlayerSpawn_Post(id)
+{
+	if (is_user_connected(id) && !is_user_bot(id))
+		stop_screen(id, true);
+}
+
+public fw_PlayerKilled_Post(id)
+{
+	if (is_user_connected(id) && !is_user_bot(id))
+		stop_screen(id, !(g_pFadeToBlack && get_pcvar_num(g_pFadeToBlack)));
+}
+
+start_screen(id, Float:now, Float:duration)
+{
+	g_screenEnd[id] = floatmax(g_screenEnd[id], now + duration);
+	g_screenStart[id] = now;
+	send_screen(id);
+	if (!task_exists(TASK_SCREEN + id))
+		set_task(SCREEN_STEP, "task_screen", TASK_SCREEN + id, _, _, "b");
+}
+
+public task_screen(task)
+{
+	new id = task - TASK_SCREEN;
+	new Float:left = g_screenEnd[id] - get_gametime();
+
+	// Stop at the end, or when another plugin put an earlier blind state
+	// back (bot_team_flash_protect): that plugin sends its own fade.
+	if (left <= 0.0 || !is_user_connected(id)
+		|| get_ent_data_float(id, "CBasePlayer", "m_blindStartTime") != g_screenStart[id])
 	{
-		message_begin(MSG_ONE, g_msgScreenFade, _, id);
-		write_short(min(floatround(fade * FADE_UNIT), 0xFFFF));
-		write_short(min(floatround(hold * FADE_UNIT), 0xFFFF));
-		write_short(FFADE_IN);
-		write_byte(255);
-		write_byte(255);
-		write_byte(255);
-		write_byte(255);
-		message_end();
+		stop_screen(id, false);
+		return;
 	}
+	if (left <= FULL_WHITE_LEFT + SCREEN_STEP)
+		send_screen(id);
+}
+
+// White alpha for the time left (UpdateFlashBangEffect).
+Float:screen_alpha(Float:left)
+{
+	if (left >= FULL_WHITE_LEFT)
+		return 255.0;
+	if (left <= 0.0)
+		return 0.0;
+	new Float:part = left / FULL_WHITE_LEFT;
+	return 255.0 * part * part;
+}
+
+// One ScreenFade for the time left: fully white until 3 s are left (the
+// hold), then a straight fade along the curve to the next step. If the next
+// fade comes late, this fade goes on to zero on the same line.
+send_screen(id)
+{
+	new Float:left = g_screenEnd[id] - get_gametime();
+	if (left <= 0.0)
+		return;
+
+	new Float:hold = floatmax(left - FULL_WHITE_LEFT, 0.0);
+	new Float:from = left - hold;
+	new Float:to = floatmax(from - SCREEN_STEP, 0.0);
+	new Float:alpha = screen_alpha(from);
+	new Float:slope = (alpha - screen_alpha(to)) / (from - to);
+	new Float:fade = slope > 0.0 ? alpha / slope : from;
+	send_fade(id, fade, hold, floatround(alpha));
+}
+
+stop_screen(id, bool:clear)
+{
+	remove_task(TASK_SCREEN + id);
+	if (clear && g_screenEnd[id] > get_gametime())
+		send_fade(id, 0.01, 0.0, 0);
+	g_screenEnd[id] = 0.0;
+}
+
+send_fade(id, Float:fade, Float:hold, alpha)
+{
+	message_begin(MSG_ONE, g_msgScreenFade, _, id);
+	write_short(min(floatround(fade * FADE_UNIT), 0xFFFF));
+	write_short(min(floatround(hold * FADE_UNIT), 0xFFFF));
+	write_short(FFADE_IN);
+	write_byte(255);
+	write_byte(255);
+	write_byte(255);
+	write_byte(clamp(alpha, 0, 255));
+	message_end();
 }
 
 // Undo the stock flash for a player that the CS:GO formula does not flash.

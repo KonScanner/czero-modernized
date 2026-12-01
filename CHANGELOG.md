@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Bot Clear Shot (new plugin): team mate bots do not fire through you. When you are in the line of fire, a bot holds its fire, steps to the side away from you, and fires again when the line is clear. The stock check uses one thin line and works only with friendly fire on.
+- CS:GO Flash 1.1: the flash screen follows CS:GO. The screen lasts fade / 1.4 with no extra hold, stays fully white until 3 s are left, and then fades on the CS:GO curve. A full flash lasts at most 5.4 s, not 11.25 s. Death and spawn clear the screen. New cvar `csgo_flash_screen_time` (1.0 = CS:GO).
+
 ## 1.0.0
 
 The first public release.
