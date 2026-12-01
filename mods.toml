@@ -466,7 +466,7 @@ credit = "Own work. Formula from the Valve Developer Community wiki."
 [[mod]]
 id = "csgo_flash"
 name = "CS:GO Flash"
-version = "1.0"
+version = "1.1"
 kind = "own"
 component = "plugin"
 platforms = ["linux", "windows"]
@@ -477,11 +477,12 @@ why = "In the stock game, bots are almost never blind. Now a good flash wins a f
 details = [
   "Range 3000, angle steps, partial flash, players do not block the flash.",
   "Blind for the hold time plus half of the fade.",
+  "The CS:GO screen: fully white until 3 s are left, then the CS:GO fade curve. A full flash lasts at most 5.4 s.",
   "A light burst at the pop.",
 ]
 cvars = [
   ["csgo_flash", "1"], ["csgo_flash_bots", "1"], ["csgo_flash_humans", "1"],
-  ["csgo_flash_pop", "1"], ["csgo_flash_debug", "0"],
+  ["csgo_flash_screen_time", "1.0"], ["csgo_flash_pop", "1"], ["csgo_flash_debug", "0"],
 ]
 note = "The flash rules are a port of CS:GO game code (see the note on CS:GO code in the README)."
 order = 50
