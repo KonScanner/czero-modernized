@@ -522,6 +522,24 @@ order = 120
 credit = "Own work."
 
 [[mod]]
+id = "bot_clear_shot"
+name = "Bot Clear Shot"
+version = "1.0"
+kind = "own"
+component = "plugin"
+platforms = ["linux", "windows"]
+category = "Bots"
+default = true
+summary = "Team mate bots do not fire through you. A bot steps to the side, away from you, and fires again when the line is clear."
+why = "Stock bots check one thin line only, so the spread of their guns still hits you near the line of fire. They also never move to get a clear shot."
+cvars = [
+  ["bot_clear_shot", "1"], ["bot_clear_shot_margin", "2"], ["bot_clear_shot_spread", "0.01"],
+  ["bot_clear_shot_bots", "0"], ["bot_clear_shot_log", "0"],
+]
+order = 210
+credit = "Own work."
+
+[[mod]]
 id = "bot_ear"
 name = "Bot Ear"
 version = "1.2"

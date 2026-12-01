@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Bot Clear Shot (new plugin): team mate bots do not fire through you. When you are in the line of fire, a bot holds its fire, steps to the side away from you, and fires again when the line is clear. The stock check uses one thin line and works only with friendly fire on.
+
 ## 1.0.0
 
 The first public release.

@@ -39,7 +39,7 @@ Condition Zero has the best offline bots of the classic Counter-Strike games. Bu
 | **Grenades** | One throw | CS:GO throws (full, medium, underhand), CS:GO flight, CS:GO flashes |
 | **Money** | The CS 1.6 economy | CS2 prices, kill awards, the loss ladder, free reserve ammo, round MVP |
 | **Movement** | CS 1.6 | CS:GO acceleration, stop speed and air control, CS2 fall damage, CS2 tagging |
-| **Bots** | Hear you through walls | Hear a sound only along a walkable path, throw team flashes away from your eyes, buy defuse kits |
+| **Bots** | Hear you through walls, fire through you | Hear a sound only along a walkable path, step aside to get a clear shot past you, throw team flashes away from your eyes, buy defuse kits |
 | **When you die** | You watch | Press E to take over the team mate bot that you watch, as in CS:GO |
 
 ## See it in action
@@ -75,7 +75,7 @@ Highlights:
 - 💣 **CS:GO Grenades and Flash**: three throw strengths, CS:GO flight, smoke that pops when it stops, CS:GO flash rules.
 - 💰 **CS2 Economy**: CS2 prices, kill awards, round money, reserve ammo, round MVP and the damage report.
 - 🏃 **CS:GO Movement**: CS:GO acceleration and air control, CS2 fall damage, CS2 tagging.
-- 🤖 **Smarter bots**: no hearing through walls, team flashes away from your eyes, defuse kits, bot takeover with E.
+- 🤖 **Smarter bots**: no hearing through walls, no shots through you, team flashes away from your eyes, defuse kits, bot takeover with E.
 - 🔧 **Fixes**: no deaths at round start, no stuck career menu, no stuck hostages, career restart keeps your score.
 
 <details>
@@ -113,6 +113,7 @@ Highlights:
 | **CS:GO Flash** | CS:GO flash rules: bots get flashed as players do in CS:GO, and you get the CS:GO screen effect. | Linux + Windows | on |
 | **Bot Kits** | CT bots on Hard and Expert buy a defuse kit when they keep enough money for the next round. | Linux + Windows | on |
 | **Bot Team Flash** | Team mate bots aim their flashes so that the flash pops out of your sight and in front of the enemies. | Linux + Windows | on |
+| **Bot Clear Shot** | Team mate bots do not fire through you. A bot steps to the side, away from you, and fires again when the line is clear. | Linux + Windows | on |
 | **Career Menu Fix** | ESC and Enter no longer close the career round end menu, so the career match does not get stuck. | Linux | on |
 | **Hostage Assist** | Hostages that get stuck or fall behind move to a free spot near their leader. H moves the nearest hostage to you. | Linux + Windows | on |
 | **Spawn Guard** | No deaths at round start when a team has more players than free spawn points; players that missed the spawn come back. | Linux + Windows | on |
